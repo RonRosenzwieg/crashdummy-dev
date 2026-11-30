@@ -1,0 +1,28 @@
+{
+  "name": "@crashdummy/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Crash Dummy MCP server: lets a coding agent crash-test the app it builds (early access: passive, read-only checks).",
+  "license": "MIT",
+  "bin": {
+    "crashdummy-dev-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@crashdummy/checks": "workspace:*",
+    "@crashdummy/core": "workspace:*",
+    "@crashdummy/engine": "workspace:*",
+    "@crashdummy/recon": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}

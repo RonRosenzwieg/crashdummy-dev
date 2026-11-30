@@ -1,0 +1,29 @@
+{
+  "name": "@crashdummy/browser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Crash Dummy browser sessions: signs Dummy A and Dummy B in and records what the app reads. Every browser request goes through the scoped client.",
+  "license": "FSL-1.1-ALv2",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "install-browser": "playwright-core install chromium-headless-shell"
+  },
+  "dependencies": {
+    "@crashdummy/core": "workspace:*",
+    "@crashdummy/recon": "workspace:*",
+    "playwright-core": "1.64.1"
+  }
+}

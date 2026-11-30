@@ -1,0 +1,30 @@
+{
+  "name": "@crashdummy/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Crash Dummy engine core: schemas, runner, scope guard, budgets, audit log, ownership gate.",
+  "license": "FSL-1.1-ALv2",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

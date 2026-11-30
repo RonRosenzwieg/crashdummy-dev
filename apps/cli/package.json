@@ -1,0 +1,64 @@
+{
+  "name": "@crashdummy-dev/cli",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "description": "Crash Dummy: crash-test the app you built (with Lovable, Bolt, Cursor\u2026) before your users do.",
+  "homepage": "https://crashdummy.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RonRosenzwieg/crashdummy-dev.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/RonRosenzwieg/crashdummy-dev/issues"
+  },
+  "license": "MIT AND FSL-1.1-ALv2",
+  "keywords": [
+    "security",
+    "crash-test",
+    "supabase",
+    "lovable",
+    "ai-built",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "crashdummy-dev": "./bundle/crashdummy-dev.js",
+    "crashdummy-dev-mcp": "./bundle/crashdummy-dev-mcp.js"
+  },
+  "files": [
+    "bundle/crashdummy-dev.js",
+    "bundle/crashdummy-dev-mcp.js",
+    "bundle/LICENSE-ENGINE.md",
+    "bundle/THIRD-PARTY-NOTICES.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepack": "cd ../.. && pnpm exec turbo run build --filter=@crashdummy-dev/cli... --output-logs=errors-only && cd apps/cli && node scripts/verify-pack.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  },
+  "devDependencies": {
+    "@crashdummy/browser": "workspace:*",
+    "@crashdummy/checks": "workspace:*",
+    "@crashdummy/core": "workspace:*",
+    "@crashdummy/engine": "workspace:*",
+    "@crashdummy/recon": "workspace:*",
+    "@crashdummy/report": "workspace:*",
+    "@crashdummy/mcp": "workspace:*",
+    "commander": "15.1.0",
+    "esbuild": "0.28.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  }
+}

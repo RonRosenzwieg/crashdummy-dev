@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-*/
+coverage/
+.turbo/
+*.tsbuildinfo
+.crashdummy/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+fixtures/crash-track/**/supabase/.branches
+fixtures/crash-track/**/supabase/.temp
+fixtures/crash-track/.state/
+bundle/
+scripts/.mirror-denylist

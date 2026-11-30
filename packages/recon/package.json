@@ -1,0 +1,26 @@
+{
+  "name": "@crashdummy/recon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Crash Dummy recon: collects the app's bundle over HTTP and fingerprints its stack.",
+  "license": "FSL-1.1-ALv2",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@crashdummy/core": "workspace:*"
+  }
+}

@@ -1,0 +1,108 @@
+name: Crash Dummy
+description: >-
+  Crash-test an app you own (ownership-verified) and fail the job on findings or an incomplete
+  rating. Scan only what you own or are explicitly authorized to test, including discovered
+  backends and test accounts.
+author: Crash Dummy
+
+inputs:
+  url:
+    description: The app's URL. Only an app whose ownership token is published can be scanned.
+    required: true
+  enrollment-secret:
+    description: >
+      The private enrollment secret from `npx --package @crashdummy-dev/cli@alpha crashdummy-dev verify init <url> --ci`, stored as a CI
+      secret. The app publishes only the token derived from it (meta tag,
+      /.well-known/crashdummy.txt or DNS TXT); a public token alone is never accepted. Without
+      it, nothing is scanned.
+    required: true
+  mode:
+    description: passive (what a stranger sees) or full (Dummy A and Dummy B; needs accounts-file and authorization-file).
+    default: passive
+  accounts-file:
+    description: full mode. Path to the accounts JSON (keep it out of the repo, e.g. written from a secret).
+    default: ""
+  authorization-file:
+    description: full mode. Path to the owner's signed authorization JSON.
+    default: ""
+  builder:
+    description: The tool that built the app (lovable, bolt, replit, cursor, v0, base44), for fitting repair prompts.
+    default: ""
+  fail-on:
+    description: Fail the job if a confirmed finding is at least this severe (scratch, dent, crash, totaled).
+    default: dent
+  comment:
+    description: On a pull request, also post the summary as a PR comment (needs pull-requests write).
+    default: "false"
+  github-token:
+    description: Token for the PR comment.
+    default: ${{ github.token }}
+
+outputs:
+  exit-code:
+    description: "The CLI's exit code: 0 pass, 2 refused (ownership or consent), 3 findings, 4 incomplete, 1 error."
+    value: ${{ steps.scan.outputs.exit-code }}
+  rating:
+    description: The Safety Rating (stars), when the scan finished.
+    value: ${{ steps.scan.outputs.rating }}
+  incomplete:
+    description: '"true" when the rating is incomplete. An incomplete run always fails the job.'
+    value: ${{ steps.scan.outputs.incomplete }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 24
+        # The caller's repo may name a package manager this runner doesn't have yet.
+        package-manager-cache: false
+
+    - name: Build the Crash Dummy CLI
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: |
+        npx -y pnpm@12.21.0 install --frozen-lockfile
+        npx -y pnpm@12.21.0 turbo run build --filter=@crashdummy-dev/cli...
+
+    - name: Install headless Chromium (full mode only)
+      if: inputs.mode == 'full'
+      shell: bash
+      working-directory: ${{ github.action_path }}/../apps/cli
+      run: npx playwright-core install --with-deps chromium-headless-shell
+
+    - name: Crash test
+      id: scan
+      shell: bash
+      env:
+        CD_URL: ${{ inputs.url }}
+        CRASHDUMMY_ENROLLMENT_SECRET: ${{ inputs.enrollment-secret }}
+        CD_MODE: ${{ inputs.mode }}
+        CD_ACCOUNTS: ${{ inputs.accounts-file }}
+        CD_AUTHORIZATION: ${{ inputs.authorization-file }}
+        CD_BUILDER: ${{ inputs.builder }}
+        CD_FAIL_ON: ${{ inputs.fail-on }}
+        CD_CLI: ${{ github.action_path }}/../apps/cli/bundle/crashdummy-dev.js
+      run: node "${{ github.action_path }}/run.mjs"
+
+    - name: Post the summary on the pull request
+      if: always() && inputs.comment == 'true' && github.event_name == 'pull_request' && steps.scan.outputs.summary != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        SUMMARY: ${{ steps.scan.outputs.summary }}
+      run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$SUMMARY"
+
+    - name: Gate
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        case "$CODE" in
+          0) echo "Crash Dummy: passed." ;;
+          3) echo "::error::Crash Dummy: a confirmed finding is at or above the threshold."; exit 1 ;;
+          4) echo "::error::Crash Dummy: the crash test is incomplete, so it can't pass."; exit 1 ;;
+          2) echo "::error::Crash Dummy refused to scan: ownership not proven with the enrollment secret, or no consent for full mode."; exit 1 ;;
+          *) echo "::error::Crash Dummy failed (exit $CODE)."; exit 1 ;;
+        esac

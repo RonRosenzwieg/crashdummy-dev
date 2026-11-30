@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-*
+coverage
+.turbo
+pnpm-lock.yaml
+fixtures/crash-track/**/supabase/.temp
+**/__snapshots__
+fixtures/crash-track/.state
+bundle
+# License texts stay verbatim
+**/LICENSE
+**/LICENSE.md
